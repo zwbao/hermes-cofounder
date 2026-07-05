@@ -98,19 +98,29 @@ hermes gateway    # 常驻：接 IM + 驱动 cron（建议用 launchd/systemd �
 初始状态是**影子模式**（`rollout.live` 未开）：它每 10 分钟巡检、正常思考评审，
 但**不公开回帖、不进群发言**，产出落在 `~/.hermes/cron/output/<job_id>/`。
 
-影子期你每天花 10 分钟：
+影子期你每天花 2 分钟，就两个命令：
 
 ```bash
-ls -t ~/.hermes/cron/output/*/ | head        # 看最新产出
+python -m cofounder outputs                  # 看最新巡检/复盘产出（含判断编号 #id）
+python -m cofounder feedback <id> useful     # 给判断打分：useful / noise / wrong / changed
 ```
 
-- 评得好 → 不用动；
-- 看错了 → `python -m cofounder wm supersede <assessment-id> --reason "实际情况是…"`
-  ——这是校准回路的燃料，周复盘会自动引用；
-- 太吵/太模板 → 调 company.yaml 的 `budgets.triage` 与 `daily_substantive_comments`，
-  或改品格措辞，重跑 `generate --cron`。
+四个 verdict 的含义：`useful`=有用；`noise`=废话；`wrong`=看错了（会自动推翻留痕，
+周复盘自曝）；**`changed`=这条判断改变了你的一个真实决策**——这是整个产品的核心命题指标。
+首跑想立刻看到评审效果：`python -m cofounder gh poll --since 7d` 回看一周事件。
 
-**出影子期标准**：连着几天的产出里，10 条抽 7 条你觉得「像个有脑子的联创说的话」。
+太吵/太模板 → 调 company.yaml 的 `budgets.triage` 与 `daily_substantive_comments`，
+或改品格措辞，重跑 `generate --cron`。
+
+**出影子期标准（记分卡自动判定）**：
+
+```bash
+python -m cofounder scorecard
+```
+
+- ≥10 条评分且有用率 ≥70% → 达标，可正式上线；
+- 同时盯核心命题：**4 周内至少 1 次 `changed`**。如果连续 4 周为零，诚实面对——
+  要么校准不够，要么「AI 联创」对你不成立，这个产品自己的北极星就是这条。
 
 ## 6. 正式上线
 

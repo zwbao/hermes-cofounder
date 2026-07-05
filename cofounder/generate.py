@@ -211,8 +211,9 @@ def install_cron(cfg: dict):
             skills=["cofounder-world-model"],
             deliver=deliver, workdir=wd,
             prompt=f"你是 {name}。基于上方世界模型摘要产出本周复盘：按项目（进展/节奏/风险/下周建议），"
-                   f"点名偏离北极星的项目与过载的人，并必须包含「上周我的判断哪些被证伪/被采纳」小节"
-                   f"（引用摘要中的校准素材，无则如实说明）。复盘同时用 wm assess 写回判断层。",
+                   f"点名偏离北极星的项目与过载的人，并必须包含两个小节：①「上周我的判断哪些被证伪/被采纳」"
+                   f"（引用摘要中的校准素材，无则如实说明）；②「有用性记分卡」（转述摘要末尾的记分卡，"
+                   f"如实呈现——包括对我自己不利的数字）。复盘同时用 wm assess 写回判断层。",
         ),
     ]
     existing = {j.get("name"): j for j in cronjobs.list_jobs(include_disabled=True)}

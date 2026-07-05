@@ -37,7 +37,10 @@ cofounder/
 python -m cofounder init              # 初始化配置骨架 + 访谈问卷
 python -m cofounder generate --cron   # company.yaml → SOUL + 世界模型 + skills + cron
 python -m cofounder doctor            # 全链路体检
-python -m cofounder gh poll           # GitHub 增量巡检（规则 triage，零 token）
+python -m cofounder gh poll [--since 7d]   # GitHub 增量巡检（规则 triage，零 token）
+python -m cofounder outputs           # 查看最新巡检/复盘产出
+python -m cofounder feedback <id> useful|noise|wrong|changed   # 创始人 10 秒校准
+python -m cofounder scorecard         # 有用性记分卡（影子期出口 + 核心命题验证）
 python -m cofounder wm get|search|brief|log|assess|supersede|budget …   # 世界模型
 python -m cofounder lint <file|->     # 零点名检查
 ```

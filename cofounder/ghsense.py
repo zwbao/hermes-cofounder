@@ -60,7 +60,7 @@ def cmd_poll(args):
     events = []
     for ent, repo in projects:
         key = f"github:{repo}"
-        since = cursor_get(conn, key) or ago_iso("24h")
+        since = ago_iso(args.since) if getattr(args, "since", None) else (cursor_get(conn, key) or ago_iso("24h"))
         max_ts = since
         try:
             commits = gh_json(f"repos/{repo}/commits?since={since}&per_page=50") or []

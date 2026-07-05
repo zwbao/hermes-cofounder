@@ -8,6 +8,21 @@ from .common import (CF_HOME, CONFIG_PATH, DB_PATH, HERMES_HOME, REPO_ROOT,
                      SOUL_HARD_LIMIT, SOUL_PATH)
 
 
+def cmd_outputs(args):
+    """影子期日常：一条命令看最新的 cron 巡检/复盘产出。"""
+    base = HERMES_HOME / "cron" / "output"
+    files = sorted(base.glob("*/*.md"), key=lambda p: p.stat().st_mtime, reverse=True)[: args.n]
+    if not files:
+        print(f"还没有产出（{base}）。gateway 在跑吗？（hermes gateway）")
+        return
+    for f in files:
+        print(f"\n{'=' * 60}\n📄 {f}（{f.stat().st_size} B）\n{'=' * 60}")
+        lines = f.read_text(encoding="utf-8").splitlines()
+        print("\n".join(lines[: args.lines]))
+        if len(lines) > args.lines:
+            print(f"…（共 {len(lines)} 行，完整内容: cat {f}）")
+
+
 def _check(ok, label, hint=""):
     mark = "✅" if ok else "❌"
     print(f"{mark} {label}" + (f"  → {hint}" if (not ok and hint) else ""))

@@ -23,7 +23,21 @@ def main():
 
     gh = sub.add_parser("gh", help="GitHub 感知")
     ghs = gh.add_subparsers(dest="ghcmd", required=True)
-    ghs.add_parser("poll", help="增量巡检 org/repo，输出已 triage 的事件摘要")
+    sp = ghs.add_parser("poll", help="增量巡检 org/repo，输出已 triage 的事件摘要")
+    sp.add_argument("--since", help="覆盖游标回看窗口，如 7d（首跑/演示用）")
+
+    sp = sub.add_parser("feedback", help="创始人 10 秒校准：给某条判断打分")
+    sp.add_argument("assessment_id", type=int)
+    sp.add_argument("verdict", choices=["useful", "noise", "wrong", "changed"],
+                    help="useful=有用 noise=废话 wrong=看错(自动推翻) changed=改变了一个真实决策")
+    sp.add_argument("--note")
+
+    sp = sub.add_parser("scorecard", help="有用性记分卡（影子期出口判定 + 核心命题验证）")
+    sp.add_argument("--window", default="28d")
+
+    sp = sub.add_parser("outputs", help="查看最新的 cron 巡检/复盘产出")
+    sp.add_argument("-n", type=int, default=3)
+    sp.add_argument("--lines", type=int, default=25)
 
     wm = sub.add_parser("wm", help="世界模型")
     wms = wm.add_subparsers(dest="wmcmd", required=True)
@@ -80,6 +94,12 @@ def main():
         from .lint import cmd_lint; cmd_lint(args)
     elif args.cmd == "gh":
         from .ghsense import cmd_poll; cmd_poll(args)
+    elif args.cmd == "feedback":
+        from .wm import cmd_feedback; cmd_feedback(args)
+    elif args.cmd == "scorecard":
+        from .wm import cmd_scorecard; cmd_scorecard(args)
+    elif args.cmd == "outputs":
+        from .doctor import cmd_outputs; cmd_outputs(args)
     elif args.cmd == "wm":
         from . import wm
         getattr(wm, f"cmd_{args.wmcmd}")(args)

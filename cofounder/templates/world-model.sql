@@ -56,6 +56,16 @@ CREATE TABLE IF NOT EXISTS cursors (
   updated_at TEXT NOT NULL
 );
 
+-- 创始人反馈（校准回路 M1 的最低摩擦入口；也是产品有用性记分卡的数据源）
+CREATE TABLE IF NOT EXISTS feedback (
+  id            INTEGER PRIMARY KEY,
+  assessment_id INTEGER NOT NULL REFERENCES assessments(id),
+  verdict       TEXT NOT NULL CHECK (verdict IN ('useful','noise','wrong','changed')),
+                -- useful=有用 / noise=废话 / wrong=判断错了 / changed=改变了一个真实决策
+  note          TEXT,
+  created_at    TEXT NOT NULL
+);
+
 -- 信用预算计数（M2：日预算）
 CREATE TABLE IF NOT EXISTS budget_ledger (
   day        TEXT NOT NULL,        -- YYYY-MM-DD

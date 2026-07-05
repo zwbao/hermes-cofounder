@@ -171,6 +171,8 @@ def cmd_brief(args):
     else:
         print("-（无——如果连续多周为无，校准回路可能没在跑，检查反馈是否回流）")
     print(f"\n## 今日评论预算剩余: {budget_remaining(conn)}")
+    print()
+    print(scorecard_text(conn, "28d"))
 
 
 def budget_remaining(conn) -> int:
@@ -181,6 +183,60 @@ def budget_remaining(conn) -> int:
         "SELECT count FROM budget_ledger WHERE day=? AND kind='substantive_comment'", (day,)
     ).fetchone()
     return max(0, limit - (row["count"] if row else 0))
+
+
+def cmd_feedback(args):
+    """创始人的 10 秒校准动作：给某条判断打 verdict。wrong 会自动推翻留痕。"""
+    conn = db()
+    a = conn.execute("SELECT * FROM assessments WHERE id = ?", (args.assessment_id,)).fetchone()
+    if not a:
+        raise SystemExit(f"找不到 assessment #{args.assessment_id}（wm get <实体> 查看编号）")
+    conn.execute(
+        "INSERT INTO feedback(assessment_id, verdict, note, created_at) VALUES(?,?,?,?)",
+        (args.assessment_id, args.verdict, args.note, now_iso()),
+    )
+    if args.verdict == "wrong" and a["superseded_by"] is None:
+        cur = conn.execute(
+            "INSERT INTO assessments(entity_id, kind, content, created_at) VALUES(?,?,?,?)",
+            (a["entity_id"], "retraction",
+             f"撤回 #{args.assessment_id}：创始人反馈判断有误" + (f"（{args.note}）" if args.note else ""),
+             now_iso()),
+        )
+        conn.execute("UPDATE assessments SET superseded_by=? WHERE id=?", (cur.lastrowid, args.assessment_id))
+        print(f"已推翻 #{args.assessment_id}（留痕 #{cur.lastrowid}），周复盘会自动引用")
+    conn.commit()
+    print(f"反馈已记录：#{args.assessment_id} → {args.verdict}")
+
+
+def scorecard_text(conn, window: str) -> str:
+    """产品有用性记分卡——「对 founder 真的有用吗」的可测量回答。"""
+    since = ago_iso(window)
+    q = lambda sql, *p: conn.execute(sql, p).fetchone()[0]
+    reviews = q("SELECT COUNT(*) FROM assessments WHERE kind='review' AND created_at>=?", since)
+    dissents = q("SELECT COUNT(*) FROM assessments WHERE kind='dissent' AND created_at>=?", since)
+    superseded = q(
+        "SELECT COUNT(*) FROM assessments a JOIN assessments n ON n.id=a.superseded_by WHERE n.created_at>=?",
+        since)
+    fb = {r["verdict"]: r["c"] for r in conn.execute(
+        "SELECT verdict, COUNT(*) c FROM feedback WHERE created_at>=? GROUP BY verdict", (since,))}
+    useful, noise, wrong, changed = (fb.get(k, 0) for k in ("useful", "noise", "wrong", "changed"))
+    rated = useful + noise + wrong + changed
+    rate = (useful + changed) / rated if rated else None
+    lines = [f"## 有用性记分卡（{window}）",
+             f"- 判断产出：review {reviews} 条 / 异议 {dissents} 条 / 被证伪 {superseded} 条",
+             f"- 创始人评分：有用 {useful} / 废话 {noise} / 看错 {wrong} / **改变决策 {changed}**"
+             + (f"（有用率 {rate:.0%}）" if rate is not None else "（尚无评分——影子期请每天 feedback）")]
+    if rated >= 10 and rate is not None:
+        ok_rate = rate >= 0.7
+        lines.append(f"- 影子期出口（≥10 评分且有用率 ≥70%）：{'✅ 达标，可正式上线' if ok_rate else '❌ 未达标，回炉校准'}")
+    else:
+        lines.append(f"- 影子期出口：评分数 {rated}/10，继续积累")
+    lines.append(f"- 核心命题（4 周内 ≥1 次异议改变真实决策）：{'✅ 已验证' if changed else '⏳ 未发生——若持续 4 周为零，诚实面对：要么校准，要么承认命题不成立'}")
+    return "\n".join(lines)
+
+
+def cmd_scorecard(args):
+    print(scorecard_text(db(), args.window))
 
 
 def cmd_budget(args):
