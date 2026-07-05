@@ -152,6 +152,10 @@ python -m cofounder generate --cron    # cron 的 deliver 会切到 IM，评审�
 
 ## 9. 想深入
 
+- **填好的完整示例**：[examples/forgeloop-devtools.yaml](examples/forgeloop-devtools.yaml)
+  ——五输入全部填毕的终态，重点看 `character_traits` 的合格写法；
 - 设计原理（六层架构、事实/判断分离、两个社会机制）：[docs/PARADIGM.md](docs/PARADIGM.md)
 - 完整方法论（含常见死法急救表）：[docs/WORKFLOW.md](docs/WORKFLOW.md)
+- 每个组件对应的开源先例（STORM / pr-agent / Graphiti / elizaOS characterfile，
+  借什么、为什么不同、如何组合）：[docs/RELATED-WORK.md](docs/RELATED-WORK.md)
 - 本分支对上游**只增不改**（`git status` 永远干净），上游更新直接 `git pull` 合并。

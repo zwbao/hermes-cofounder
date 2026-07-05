@@ -18,10 +18,13 @@ cofounder/
 ├─ TUTORIAL.md        # 从零到上线的完整教程（从这里开始）
 ├─ docs/
 │   ├─ PARADIGM.md    # 范式规范：六层架构 + 两个社会机制 + 反模式清单
-│   └─ WORKFLOW.md    # 方法论全景：Day 0 访谈 → 影子期 → 永续校准
+│   ├─ WORKFLOW.md    # 方法论全景：Day 0 访谈 → 影子期 → 永续校准
+│   └─ RELATED-WORK.md# 组件↔开源先例映射（STORM/pr-agent/Graphiti/characterfile）
 ├─ templates/         # company.yaml / 访谈问卷 / SOUL 模板 / 世界模型 schema
-├─ skills/            # 三个 hermes skill：
+├─ examples/          # 填好的完整示例配置（看 character_traits 的合格写法）
+├─ skills/            # 四个 hermes skill：
 │   ├─ cofounder-onboarding      # 对话式搭建（agent 访谈你并生成一切）
+│   ├─ cofounder-dna-distill     # DNA 检索与品格蒸馏（STORM 式四段协议）
 │   ├─ cofounder-world-model     # 世界模型读写协议（先查再评、判断留痕）
 │   └─ cofounder-github-review   # GitHub 评审协议（影子模式、日预算、静默权）
 ├─ __main__.py 等     # cofounder CLI（python -m cofounder --help）

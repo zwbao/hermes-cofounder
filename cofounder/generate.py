@@ -108,7 +108,14 @@ def render_soul(cfg: dict) -> str:
   （发出即 `wm budget --spend 1`），超出的记入周复盘。
 - **周复盘固定结构**：按项目（进展/节奏/风险/下周建议）→ 点名偏离北极星的项目与过载的人
   → 「上周我的判断哪些被证伪/被采纳」（引用具体 assessment，被证伪的不悄悄消失）。
-
+""")
+    voice = cfg.get("voice") or {}
+    if voice:
+        tone = "、".join(voice.get("tone") or [])
+        parts.append(f"\n**我的语气**：{tone}。我说话像这样：\n")
+        for ex in (voice.get("examples") or [])[:4]:
+            parts.append(f"> {ex}\n")
+    parts.append("""
 ## ⑤ 红线（宪法级，不随配置放宽）
 """)
     rl = cfg.get("red_lines") or {}

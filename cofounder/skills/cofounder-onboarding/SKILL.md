@@ -34,15 +34,11 @@ python -m cofounder init
 每完成一组，把答案写进 `~/.hermes/cofounder/company.yaml` 对应字段（保持模板结构，全量替换示例值）。
 
 ### Step 2 · DNA 蒸馏（最花心思的一步）
-1. 按 I2 的每条轴做 web 检索，找 2–4 个契合的顶级建设者，只用一手材料（本人访谈/文章/机构页）；
-2. 把取材记录写入 company.yaml 的 `dna_sources`（name/axis/learn/avoid/source_url）——
-   **人名只允许出现在这里**；
-3. 交叉提炼 3–6 条品格写入 `character_traits`，每条 `{name, rule, anti}`：
-   - rule = 第一人称行为规则 + 触发条件（「当…时，我…」）
-   - anti = 「我绝不…」的反例
-   - **零点名**：品格文本中不得出现任何人名（generate 会 lint，命中即失败）；
-4. 把 `never_become`（负面样本 → 解药）也填好；
-5. 每条品格念给创始人听，逐条确认或修改。
+**先用 Read 工具读取 [`../cofounder-dna-distill/SKILL.md`](../cofounder-dna-distill/SKILL.md)**，
+严格按其四段协议执行（视角生成 → 多源一手检索 → learn/avoid 卡片 → 交叉蒸馏 + 对抗自检），
+产出 company.yaml 的 `dna_sources`、`character_traits`、`never_become` 三个字段。
+铁律：人名只进 dna_sources；品格文本零点名（generate 会 lint，命中即失败）；
+每条品格逐条念给创始人确认。
 
 ### Step 3 · 生成 + 验收
 ```
