@@ -14,7 +14,18 @@ TEMPLATES_DIR = PKG_ROOT / "templates"
 SKILLS_SRC_DIR = PKG_ROOT / "skills"
 
 HERMES_HOME = Path(os.environ.get("HERMES_HOME", str(Path.home() / ".hermes")))
-CF_HOME = Path(os.environ.get("COFOUNDER_HOME", str(HERMES_HOME / "cofounder")))
+
+
+def _default_cf_home() -> Path:
+    """skill 分支默认 ~/.cofounder（runtime 中立）；已有 hermes 形态数据则沿用，不强迁。"""
+    neutral = Path.home() / ".cofounder"
+    hermes_style = HERMES_HOME / "cofounder"
+    if neutral.exists() or not hermes_style.exists():
+        return neutral
+    return hermes_style
+
+
+CF_HOME = Path(os.environ.get("COFOUNDER_HOME", str(_default_cf_home())))
 CONFIG_PATH = CF_HOME / "company.yaml"
 DB_PATH = CF_HOME / "world.db"
 SOUL_PATH = HERMES_HOME / "SOUL.md"

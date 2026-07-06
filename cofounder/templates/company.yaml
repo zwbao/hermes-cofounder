@@ -6,7 +6,10 @@ meta:
   company: Acme Health AI
   cofounder_name: KAN            # 给你的 co-founder 起个名字（它是同事，不是功能）
   language: zh                   # 输出语言
-  runtime: hermes                # 承载运行时（见 reference/），影响生成器的落地映射
+  runtime: claude-code           # hermes | claude-code | codex —— 决定 SOUL 注入位置与常驻方式
+                                 #   hermes: ~/.hermes/SOUL.md + gateway 内置 cron
+                                 #   claude-code: ~/.claude/CLAUDE.md 受管块 + OS crontab 调 claude -p
+                                 #   codex: ~/.codex/AGENTS.md 受管块 + OS crontab 调 codex exec
 
 # ── I1 北极星 ────────────────────────────────────────────────
 north_star:

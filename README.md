@@ -24,18 +24,28 @@
 **价值主张一句话：它不替你想，它让你更难骗自己。**
 founder 缺的不是建议，而是三样结构性缺失的东西：有全局上下文的诚实反对者、不会断的纪律、反自欺机制。
 
-## 快速开始
+## 两种形态
+
+| 分支 | 形态 | 适合谁 |
+|---|---|---|
+| `skill`（本分支） | **寄生形态**：挂在你已在用的 Claude Code / Codex 上——SOUL 进 `~/.claude/CLAUDE.md` / `~/.codex/AGENTS.md` 受管块，常驻靠 OS crontab 调 headless agent，五分钟跑起来 | 已经天天用 coding agent 的人 |
+| `cofounder` | **hermes 形态**：hermes-agent 独立运行时，gateway 常驻 + 17 个 IM 适配器（飞书/Slack/Discord…可 @ 它、给团队推送） | 需要 IM 常驻的团队 |
+
+两种形态共用同一套范式、CLI、世界模型与记分卡。详见 [cofounder/docs/SKILL-MODE.md](cofounder/docs/SKILL-MODE.md)。
+
+## 快速开始（skill 形态 · Claude Code）
 
 ```bash
-git clone -b cofounder https://github.com/zwbao/hermes-cofounder.git
+git clone -b skill https://github.com/zwbao/hermes-cofounder.git
 cd hermes-cofounder
-pip install -e . && hermes setup      # 装 hermes-agent，配模型 key
-python -m cofounder init              # 生成配置骨架 + 创始人访谈问卷
-# 推荐：启动 hermes，说「加载 cofounder-onboarding skill，帮我搭建 AI 联合创始人」
-python -m cofounder generate --cron   # 五输入 → SOUL + 世界模型 + cron
-python -m cofounder doctor            # 全链路体检
-hermes gateway                        # 常驻，影子期开始
+python3 -m cofounder init             # 配置骨架 + 访谈问卷（→ ~/.cofounder/）
+# 推荐：在 Claude Code 里说「加载 cofounder-onboarding skill，帮我搭建 AI 联合创始人」
+python3 -m cofounder generate --cron  # SOUL 受管块 + skills + crontab 受管段
+python3 -m cofounder doctor           # 全链路体检
+bash ~/.cofounder/jobs/event-watch.sh # 手动试跑一次巡检；之后 cron 自动接管
 ```
+
+hermes 形态：`git clone -b cofounder …` 后 `pip install -e . && hermes setup`，`generate --cron`，`hermes gateway`。
 
 影子期每天 2 分钟：`cofounder outputs` 看它说了什么 → `cofounder feedback <id> useful|noise|wrong|changed` 打分 → `cofounder scorecard` 看是否达标。
 

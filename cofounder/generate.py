@@ -259,17 +259,27 @@ def cmd_generate(args):
         raise SystemExit(f"❌ SOUL {len(soul)} 字符 > 硬限 {SOUL_HARD_LIMIT}（hermes 会截断）——精简品格与红线")
     if len(soul) > SOUL_SOFT_LIMIT:
         print(f"⚠️ SOUL {len(soul)} 字符，接近截断限 {SOUL_HARD_LIMIT}")
-    HERMES_HOME.mkdir(parents=True, exist_ok=True)
-    if SOUL_PATH.exists():
-        backup = SOUL_PATH.with_name(f"SOUL.md.bak-{now_iso().replace(':', '')}")
-        shutil.copy(SOUL_PATH, backup)
-        print(f"ℹ️ 原 SOUL 备份 → {backup.name}")
-    SOUL_PATH.write_text(soul, encoding="utf-8")
-    print(f"✅ SOUL 写入 {SOUL_PATH}（{len(soul)} 字符，lint 通过）")
+    runtime = (cfg.get("meta") or {}).get("runtime", "claude-code")
+    if runtime == "hermes":
+        HERMES_HOME.mkdir(parents=True, exist_ok=True)
+        if SOUL_PATH.exists():
+            backup = SOUL_PATH.with_name(f"SOUL.md.bak-{now_iso().replace(':', '')}")
+            shutil.copy(SOUL_PATH, backup)
+            print(f"ℹ️ 原 SOUL 备份 → {backup.name}")
+        SOUL_PATH.write_text(soul, encoding="utf-8")
+        print(f"✅ SOUL 写入 {SOUL_PATH}（{len(soul)} 字符，lint 通过）")
+    elif runtime in ("claude-code", "codex"):
+        print(f"✅ SOUL 渲染完成（{len(soul)} 字符，lint 通过），寄生形态：{runtime}")
+    else:
+        raise SystemExit(f"未知 runtime: {runtime}（支持 hermes / claude-code / codex）")
     if not (cfg.get("character_traits") or []):
         print("⚠️ character_traits 为空：SOUL 只含两条不变量品格。用 onboarding skill 完成 DNA 蒸馏。")
     bootstrap_world(cfg)
-    install_skills()
-    if args.cron:
-        install_cron(cfg)
+    if runtime == "hermes":
+        install_skills()
+        if args.cron:
+            install_cron(cfg)
+    else:
+        from .runtimes import install
+        install(cfg, soul, args.cron)
     print("\n完成。体检：python -m cofounder doctor")
