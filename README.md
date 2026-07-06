@@ -1,3 +1,11 @@
+> ## 👥 Hermes-Cofounder — 在本仓库上为你的公司搭建 AI 联合创始人
+> 这是 hermes-agent 的 `cofounder` 分支：独立人格 · 常驻世界模型 · 自动评审与周复盘 · 敢反对 · 可校准 · 不可逆决定永远人拍板。
+>
+> **📖 产品说明书 · 使用文档**：https://claude.ai/code/artifact/2204864d-b003-42f2-acb4-dce47a22abf3
+> ｜ 🚀 上手教程：[cofounder/TUTORIAL.md](cofounder/TUTORIAL.md) ｜ 🧠 设计原理：[cofounder/docs/PARADIGM.md](cofounder/docs/PARADIGM.md)
+>
+> 对上游只增不改（全部内容在 `cofounder/` 目录），下方是 hermes-agent 原版 README。
+
 <p align="center">
   <img src="assets/banner.png" alt="Hermes Agent" width="100%">
 </p>
